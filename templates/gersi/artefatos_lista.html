@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Artefatos | Sistema GERSI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Repositório de Artefatos</h1>
+            <p class="text-sm text-slate-500">Documentos, entregáveis e evidências produzidas nas etapas GERSI.</p>
+        </div>
+        <a href="{% url 'artefato_criar' %}" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition w-fit">
+            + Novo Artefato
+        </a>
+    </div>
+
+    <div class="overflow-x-auto border rounded-lg">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+                <tr>
+                    <th class="p-3">Artefato</th>
+                    <th class="p-3">Tipo</th>
+                    <th class="p-3">Projeto / Etapa GERSI</th>
+                    <th class="p-3">Autor</th>
+                    <th class="p-3">Data</th>
+                    <th class="p-3 text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for artefato in artefatos %}
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3">
+                        <p class="font-medium text-slate-900">{{ artefato.nome }}</p>
+                        {% if artefato.caminho_arquivo %}
+                            <p class="text-xs text-brand-600 truncate max-w-xs">{{ artefato.caminho_arquivo }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 text-xs rounded bg-brand-50 text-brand-700 font-semibold">
+                            {{ artefato.tipo|default:"Geral" }}
+                        </span>
+                    </td>
+                    <td class="p-3 text-xs text-slate-600">
+                        <span class="font-semibold">{{ artefato.id_etapa.id_projeto.nome }}</span><br>
+                        Etapa: {{ artefato.id_etapa.nome_etapa }}
+                    </td>
+                    <td class="p-3 text-slate-600">{{ artefato.id_usuario.nome }}</td>
+                    <td class="p-3 text-xs text-slate-500">{{ artefato.data_upload|date:"d/m/Y" }}</td>
+                    <td class="p-3 text-right space-x-2 whitespace-nowrap">
+                        <a href="{% url 'artefato_editar' artefato.pk %}" class="text-xs text-slate-600 hover:underline">Editar</a>
+                        <a href="{% url 'artefato_excluir' artefato.pk %}" class="text-xs text-red-600 hover:underline">Excluir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="p-6 text-center text-slate-400">Nenhum artefato registrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

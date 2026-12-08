@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ projeto.nome }} | Sistema GERSI{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Cabeçalho do Projeto -->
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 border-b pb-5">
+        <div class="space-y-2">
+            <div class="flex items-center gap-2">
+                <a href="{% url 'projetos_lista' %}" class="text-xs text-slate-400 hover:text-brand-600">← Projetos</a>
+                <span class="px-2.5 py-0.5 text-xs rounded-full bg-brand-100 text-brand-800 font-semibold">
+                    {{ projeto.status|default:"Em Andamento" }}
+                </span>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900">{{ projeto.nome }}</h1>
+            <p class="text-sm text-slate-600">{{ projeto.descricao|default:"Sem descrição informada." }}</p>
+            <div class="flex flex-wrap gap-4 text-xs text-slate-500 pt-1">
+                <span><strong>Equipe:</strong> {{ projeto.id_equipe.nome|default:"Não vinculada" }}</span>
+                <span><strong>Início:</strong> {{ projeto.data_inicio|date:"d/m/Y"|default:"—" }}</span>
+                <span><strong>Término:</strong> {{ projeto.data_fim|date:"d/m/Y"|default:"—" }}</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'projeto_editar' projeto.pk %}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50">
+                Editar Projeto
+            </a>
+            <a href="{% url 'projeto_excluir' projeto.pk %}" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50">
+                Excluir
+            </a>
+        </div>
+    </div>
+
+    <!-- Barra de Progresso Geral -->
+    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+            <span>Progresso Geral do Projeto</span>
+            <span>{{ projeto.progresso_largura }}%</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3">
+            <div class="bg-brand-600 h-3 rounded-full transition-all" style="width: {{ projeto.progresso_largura }}%"></div>
+        </div>
+    </div>
+
+    <!-- Seção 1: Etapas GERSI -->
+    <div class="space-y-3">
+        <div class="flex justify-between items-center">
+            <h2 class="text-lg font-bold text-slate-800">Etapas Metodológicas GERSI</h2>
+            <a href="{% url 'projeto_etapa_criar' projeto.pk %}" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg">
+                + Nova Etapa
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for etapa in etapas %}
+            <div class="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs font-bold text-brand-700 uppercase">Etapa {{ etapa.ordem }}</span>
+                        <h3 class="font-bold text-slate-900">{{ etapa.nome_etapa }}</h3>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                        {{ etapa.status|default:"Pendente" }}
+                    </span>
+                </div>
+                {% if etapa.descricao %}
+                    <p class="text-xs text-slate-600">{{ etapa.descricao }}</p>
+                {% endif %}
+                <div>
+                    <div class="flex justify-between text-xs text-slate-500 mb-1">
+                        <span>Conclusão</span>
+                        <span>{{ etapa.progresso_largura }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2">
+                        <div class="bg-brand-600 h-2 rounded-full" style="width: {{ etapa.progresso_largura }}%"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t text-xs">
+                    <a href="{% url 'artefato_criar' %}?etapa={{ etapa.pk }}" class="text-brand-600 font-medium hover:underline">
+                        + Anexar Artefato
+                    </a>
+                    <div class="space-x-2">
+                        <a href="{% url 'etapa_editar' etapa.pk %}" class="text-slate-600 hover:underline">Editar</a>
+                        <a href="{% url 'etapa_excluir' etapa.pk %}" class="text-red-600 hover:underline">Excluir</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="col-span-2 text-sm text-slate-400 border border-dashed rounded-lg p-6 text-center">
+                Nenhuma etapa GERSI cadastrada para este projeto.
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Seção 2: Membros Alocados (Participação) -->
+    <div class="space-y-3">
+        <div class="flex justify-between items-center">
+            <h2 class="text-lg font-bold text-slate-800">Participantes do Projeto</h2>
+            <a href="{% url 'participacao_criar' projeto.pk %}" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg">
+                + Alocar Membro
+            </a>
+        </div>
+
+        <div class="overflow-x-auto border rounded-lg">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+                    <tr>
+                        <th class="p-3">Usuário</th>
+                        <th class="p-3">Papel no Projeto</th>
+                        <th class="p-3">Data Entrada</th>
+                        <th class="p-3 text-right">Ação</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for part in participacoes %}
+                    <tr>
+                        <td class="p-3 font-medium text-slate-900">{{ part.id_usuario.nome }}</td>
+                        <td class="p-3 text-slate-600">{{ part.papel|default:"Membro" }}</td>
+                        <td class="p-3 text-xs text-slate-500">{{ part.data_entrada|date:"d/m/Y"|default:"—" }}</td>
+                        <td class="p-3 text-right">
+                            <a href="{% url 'participacao_excluir' part.pk %}" class="text-xs text-red-600 hover:underline">Remover</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="p-4 text-center text-slate-400 text-xs">Nenhum participante alocado diretamente.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Seção 3: Tarefas e Artefatos do Projeto -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 class="text-base font-bold text-slate-800">Tarefas do Projeto ({{ tarefas.count }})</h2>
+                <a href="{% url 'tarefa_criar' %}?projeto={{ projeto.pk }}" class="text-xs text-brand-600 font-semibold hover:underline">+ Nova Tarefa</a>
+            </div>
+            <ul class="divide-y border rounded-lg">
+                {% for t in tarefas %}
+                <li class="p-3 flex justify-between items-center text-sm">
+                    <div>
+                        <p class="font-medium {% if t.status == 'Concluída' %}line-through text-slate-400{% else %}text-slate-800{% endif %}">{{ t.titulo }}</p>
+                        <p class="text-xs text-slate-500">Resp: {{ t.id_usuario_responsavel.nome|default:"—" }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded bg-slate-100">{{ t.status|default:"Pendente" }}</span>
+                </li>
+                {% empty %}
+                <li class="p-4 text-xs text-slate-400 text-center">Sem tarefas vinculadas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 class="text-base font-bold text-slate-800">Artefatos Gerados ({{ artefatos.count }})</h2>
+                <a href="{% url 'artefato_criar' %}" class="text-xs text-brand-600 font-semibold hover:underline">+ Novo Artefato</a>
+            </div>
+            <ul class="divide-y border rounded-lg">
+                {% for a in artefatos %}
+                <li class="p-3 flex justify-between items-center text-sm">
+                    <div>
+                        <p class="font-medium text-slate-800">{{ a.nome }}</p>
+                        <p class="text-xs text-slate-500">Etapa: {{ a.id_etapa.nome_etapa }} | Autor: {{ a.id_usuario.nome }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-medium">{{ a.tipo|default:"Doc" }}</span>
+                </li>
+                {% empty %}
+                <li class="p-4 text-xs text-slate-400 text-center">Nenhum artefato anexado às etapas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <!-- Seção 4: Discussão e Comentários do Projeto -->
+    <div class="space-y-4 pt-6 border-t">
+        <h2 class="text-lg font-bold text-slate-800">Discussão do Projeto ({{ comentarios.count }})</h2>
+
+        <form method="post" class="flex flex-col sm:flex-row gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+            {% csrf_token %}
+            <div class="flex-1">
+                {{ comentario_form.texto }}
+            </div>
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2 rounded-lg self-end sm:self-stretch transition">
+                Comentar
+            </button>
+        </form>
+
+        <div class="space-y-3">
+            {% for com in comentarios %}
+            <div class="p-4 rounded-lg border {% if com.id_usuario.pk == request.session.usuario_id %}bg-brand-50/50 border-brand-200{% else %}bg-white border-slate-200{% endif %}">
+                <div class="flex justify-between items-center text-xs text-slate-500 mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-800">{{ com.id_usuario.nome }}</span>
+                        <span>·</span>
+                        <span>{{ com.data_envio|date:"d/m/Y H:i" }}</span>
+                    </div>
+                    {% if com.id_usuario.pk == request.session.usuario_id %}
+                        <a href="{% url 'comentario_projeto_excluir' com.pk %}" class="text-red-600 hover:underline">Excluir</a>
+                    {% endif %}
+                </div>
+                <p class="text-sm text-slate-700 whitespace-pre-line">{{ com.texto }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-400 text-center py-4 border border-dashed rounded-lg">
+                Nenhum comentário neste projeto ainda. Inicie a conversa com a equipe!
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

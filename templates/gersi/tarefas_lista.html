@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Tarefas | Sistema GERSI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Gestão de Tarefas</h1>
+            <p class="text-sm text-slate-500">Acompanhe prazos, prioridades e responsáveis por entrega.</p>
+        </div>
+        <a href="{% url 'tarefa_criar' %}" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition w-fit">
+            + Nova Tarefa
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <form method="get" class="flex flex-wrap items-center gap-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
+        <div>
+            <label class="text-xs font-semibold text-slate-600 uppercase mr-1">Status:</label>
+            <select name="status" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+                <option value="">Todos</option>
+                <option value="Pendente" {% if status_filtro == 'Pendente' %}selected{% endif %}>Pendente</option>
+                <option value="Em Andamento" {% if status_filtro == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
+                <option value="Concluída" {% if status_filtro == 'Concluída' %}selected{% endif %}>Concluída</option>
+            </select>
+        </div>
+        <div>
+            <label class="text-xs font-semibold text-slate-600 uppercase mr-1">Prioridade:</label>
+            <select name="prioridade" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+                <option value="">Todas</option>
+                <option value="Baixa" {% if prioridade_filtro == 'Baixa' %}selected{% endif %}>Baixa</option>
+                <option value="Normal" {% if prioridade_filtro == 'Normal' %}selected{% endif %}>Normal</option>
+                <option value="Alta" {% if prioridade_filtro == 'Alta' %}selected{% endif %}>Alta</option>
+                <option value="Urgente" {% if prioridade_filtro == 'Urgente' %}selected{% endif %}>Urgente</option>
+            </select>
+        </div>
+    </form>
+
+    <div class="overflow-x-auto border rounded-lg">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+                <tr>
+                    <th class="p-3">Tarefa</th>
+                    <th class="p-3">Projeto</th>
+                    <th class="p-3">Responsável</th>
+                    <th class="p-3">Prioridade</th>
+                    <th class="p-3">Prazo</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3 text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for tarefa in tarefas %}
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3">
+                        <p class="font-medium {% if tarefa.status == 'Concluída' %}line-through text-slate-400{% else %}text-slate-900{% endif %}">
+                            {{ tarefa.titulo }}
+                        </p>
+                        {% if tarefa.descricao %}
+                            <p class="text-xs text-slate-500 line-clamp-1">{{ tarefa.descricao }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="p-3 text-slate-600">
+                        <a href="{% url 'projeto_detalhe' tarefa.id_projeto.pk %}" class="hover:text-brand-600 hover:underline">
+                            {{ tarefa.id_projeto.nome }}
+                        </a>
+                    </td>
+                    <td class="p-3 text-slate-600">{{ tarefa.id_usuario_responsavel.nome|default:"—" }}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 text-xs rounded font-semibold
+                            {% if tarefa.prioridade == 'Urgente' %}bg-red-100 text-red-800
+                            {% elif tarefa.prioridade == 'Alta' %}bg-amber-100 text-amber-800
+                            {% else %}bg-slate-100 text-slate-700{% endif %}">
+                            {{ tarefa.prioridade|default:"Normal" }}
+                        </span>
+                    </td>
+                    <td class="p-3 text-xs text-slate-500">{{ tarefa.prazo|date:"d/m/Y"|default:"—" }}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 text-xs rounded-full font-semibold
+                            {% if tarefa.status == 'Concluída' %}bg-emerald-100 text-emerald-800
+                            {% else %}bg-brand-100 text-brand-800{% endif %}">
+                            {{ tarefa.status|default:"Pendente" }}
+                        </span>
+                    </td>
+                    <td class="p-3 text-right space-x-2 whitespace-nowrap">
+                        <a href="{% url 'tarefa_concluir' tarefa.pk %}" class="text-xs font-medium text-emerald-600 hover:underline">
+                            {% if tarefa.status == 'Concluída' %}Reabrir{% else %}Concluir{% endif %}
+                        </a>
+                        <a href="{% url 'tarefa_editar' tarefa.pk %}" class="text-xs font-medium text-slate-600 hover:underline">Editar</a>
+                        <a href="{% url 'tarefa_excluir' tarefa.pk %}" class="text-xs font-medium text-red-600 hover:underline">Excluir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="p-6 text-center text-slate-400">Nenhuma tarefa cadastrada.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

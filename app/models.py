@@ -112,3 +112,24 @@ class Resposta(models.Model):
     pergunta = models.TextField()
     valor_resposta = models.CharField(max_length=255)
     comentario = models.TextField(blank=True, null=True)
+
+class MensagemEquipe(models.Model):
+    id_mensagem = models.AutoField(primary_key=True)
+    id_equipe = models.ForeignKey(Equipe, on_delete=models.CASCADE, related_name='mensagens')
+    id_usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='mensagens_enviadas')
+    texto = models.TextField()
+    data_envio = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.id_usuario.nome} ({self.id_equipe.nome}): {self.texto[:30]}"
+
+
+class ComentarioProjeto(models.Model):
+    id_comentario = models.AutoField(primary_key=True)
+    id_projeto = models.ForeignKey(Projeto, on_delete=models.CASCADE, related_name='comentarios')
+    id_usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='comentarios_projetos')
+    texto = models.TextField()
+    data_envio = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.id_usuario.nome} em {self.id_projeto.nome}"

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ questionario.tipo }} | Sistema GERSI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b pb-4">
+        <div>
+            <a href="{% url 'questionarios_lista' %}" class="text-xs text-slate-400 hover:text-brand-600">← Voltar aos Questionários</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">{{ questionario.tipo }}</h1>
+            <p class="text-sm text-slate-600 mt-1">{{ questionario.descricao|default:"Sem descrição." }}</p>
+            <p class="text-xs text-slate-400 mt-2">Data de Aplicação: {{ questionario.data_aplicacao|date:"d/m/Y"|default:"—" }}</p>
+        </div>
+        <a href="{% url 'resposta_criar' questionario.pk %}" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition w-fit">
+            + Registrar Resposta
+        </a>
+    </div>
+
+    <div class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-800">Respostas Coletadas ({{ respostas.count }})</h2>
+
+        <div class="space-y-3">
+            {% for resp in respostas %}
+            <div class="p-4 border border-slate-200 rounded-lg bg-slate-50 space-y-2">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs font-semibold text-brand-700">{{ resp.id_usuario.nome }}</span>
+                        <p class="font-semibold text-slate-900 text-sm mt-0.5">{{ resp.pergunta }}</p>
+                    </div>
+                    <a href="{% url 'resposta_excluir' resp.pk %}" class="text-xs text-red-600 hover:underline">Excluir</a>
+                </div>
+                <div class="bg-white p-2.5 rounded border border-slate-200 text-sm">
+                    <span class="font-semibold text-slate-700">Resposta:</span> {{ resp.valor_resposta }}
+                    {% if resp.comentario %}
+                        <p class="text-xs text-slate-500 mt-1"><strong>Comentário:</strong> {{ resp.comentario }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="p-6 text-center text-slate-400 border border-dashed rounded-lg text-sm">
+                Nenhuma resposta registrada para este questionário ainda.
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
